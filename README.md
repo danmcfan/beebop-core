@@ -4,7 +4,10 @@ How does a voice assistant ignore a click, decide you’ve finished speaking and
 
 [Run the demo](#run-the-demo) · [Follow a turn](#follow-a-turn) · [Explore the tests](#explore-the-tests)
 
-![Animated replay of the offline example. One click is ignored, speech starts at 260 ms and ends at 960 ms, then a fixed forecast appears.](docs/turn.gif)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/turn.png">
+  <img src="docs/turn.gif" alt="One click is ignored. Speech starts at 260 ms and ends at 960 ms, then a fixed forecast appears.">
+</picture>
 
 *The example runs offline. Each bar represents 20 ms of simulated audio. The animation slows the sequence down so you can follow the detector.*
 

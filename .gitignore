@@ -9,3 +9,4 @@
 !/internal/contracts/*.go
 !/internal/netdial/*.go
 !/docs/turn.gif
+!/docs/turn.png
