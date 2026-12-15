@@ -1,13 +1,22 @@
 # BeeBop Core
 
-BeeBop is a Raspberry Pi voice assistant. This standalone Go project extracts three pieces of its response pipeline. The example runs offline with generated signal levels, a scripted model and a fixed forecast. It needs only Go 1.24 or newer.
+How does a voice assistant ignore a click, decide you’ve finished speaking and answer in one model call? BeeBop Core makes those decisions easy to replay in Go.
+
+[Run the demo](#run-the-demo) · [Follow a turn](#follow-a-turn) · [Explore the tests](#explore-the-tests)
+
+![Animated replay of the offline example. One click is ignored, speech starts at 260 ms and ends at 960 ms, then a fixed forecast appears.](docs/turn.gif)
+
+*The example runs offline. Each bar represents 20 ms of simulated audio. The animation slows the sequence down so you can follow the detector.*
+
+## Run the demo
+
+All you need is **Go 1.24 or newer**. The example uses only the standard library.
 
 ```sh
+git clone https://github.com/danmcfan/beebop-core.git
+cd beebop-core
 go run .
-go test -race ./...
 ```
-
-The example feeds the detector a short click, a pause and a sustained signal. A click alone should never start a turn. After the signal ends, the loop fetches a forecast before calling the model, so the response takes one model request.
 
 ```text
 260ms speech started
@@ -15,12 +24,32 @@ The example feeds the detector a short click, a pause and a sustained signal. A 
 Reply: Sunny, 68 degrees.
 ```
 
-These times come from the simulated input clock. They measure the detection thresholds in this example.
+The times come from the input sequence. They tell you where the detector marked the boundaries of speech. Network and device latency are measured separately on real hardware.
 
-## Code tour
+## Follow a turn
 
-- [Speech detection](internal/audio/silence.go) tracks the ambient noise floor, requires consecutive loud frames and waits through brief pauses before ending an utterance. [Tests](internal/audio/silence_test.go) exercise the thresholds.
-- [Turn loop](internal/agent/loop.go) streams model output, handles tool calls and defers side effects until a turn is confirmed. [Prefetch tests](internal/agent/loop_prefetch_test.go) cover failed lookups, rejected requests and tools that must wait.
-- [TCP dialer](internal/netdial/netdial.go) races slow DNS lookups against the last working addresses. [Race tests](internal/netdial/stale_race_test.go) use injected resolvers and connections. The offline example does no networking.
+1. **Ignore the click.** A single loud frame passes through the [speech detector](internal/audio/silence.go). The detector needs three consecutive loud frames to declare speech.
+2. **Wait through a pause.** The sustained signal begins at 200 ms. The third frame ends at 260 ms. After the signal stops at 800 ms, eight quiet frames bring the clock to 960 ms.
+3. **Answer in one call.** The [demo](main.go) supplies the question “What is the forecast?” and allows the [turn loop](internal/agent/loop.go) to fetch a fixed forecast before calling the scripted model. The model streams the result back. The demo discards the turn.
 
-The demo discards each turn. Hardware drivers, live services and device configuration are outside this repository.
+**Try changing one number.** In [main.go](main.go), change `SpeechStartFrames` from `3` to `1` and run it again. The click now triggers a turn at 60 ms. The end stays at 960 ms because the gap after the click is only 140 ms, just short of the 160 ms cutoff.
+
+## Explore the tests
+
+```sh
+go test ./...
+go test -race ./...
+```
+
+| Question | Where to look |
+| --- | --- |
+| Can a short sound start a turn? | [Silence and onset tests](internal/audio/silence_test.go) feed in clicks, speech and quiet frames. |
+| What if a tool result is unavailable? | [Prefetch tests](internal/agent/loop_prefetch_test.go) check that failed guesses are dropped and the request can proceed. |
+| Can a cancelled turn change state? | [Turn tests](internal/agent/loop_test.go) check that actions with side effects wait for confirmation. |
+| What if DNS stalls? | [Dialer tests](internal/netdial/stale_race_test.go) race a delayed lookup against the last working address using simulated connections. |
+
+## Where Core fits
+
+BeeBop is a voice assistant that runs on a Raspberry Pi. Core packages three parts of its implementation for independent study. The command above runs the detector and turn loop. The [TCP dialer](internal/netdial/netdial.go) runs separately in tests.
+
+The hardware drivers, live service integrations and device configuration stay outside this project. The demo never opens a microphone, contacts a weather service or saves a conversation.

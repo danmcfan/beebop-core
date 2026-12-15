@@ -8,3 +8,4 @@
 !/internal/audio/*.go
 !/internal/contracts/*.go
 !/internal/netdial/*.go
+!/docs/turn.gif
