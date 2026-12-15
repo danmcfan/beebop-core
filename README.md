@@ -1,25 +1,65 @@
 # BeeBop Core
 
-How does a voice assistant ignore a click, decide you’ve finished speaking and answer in one model call? BeeBop Core makes those decisions easy to replay in Go.
+BeeBop is a voice assistant that runs on a Raspberry Pi. Core lets you try its Go conversation loop on your own machine, inspect every tool call and change what the assistant remembers.
 
-[Run the demo](#run-the-demo) · [Follow a turn](#follow-a-turn) · [Explore the tests](#explore-the-tests)
+**[Download the offline demo](https://github.com/danmcfan/beebop-core/releases/download/mentat-v1/beebop.html)** · [Run in a terminal](#run-in-a-terminal) · [Trace a turn](#inside-the-loop) · [Speech detector](#from-sound-to-speech)
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/turn.png">
-  <img src="docs/turn.gif" alt="One click is ignored. Speech starts at 260 ms and ends at 960 ms, then a fixed forecast appears.">
-</picture>
+Open `beebop.html` in a recent browser. The file includes the Go program compiled to WebAssembly. It runs from disk without a server, API key or internet connection.
 
-*The example runs offline. Each bar represents 20 ms of simulated audio. The animation slows the sequence down so you can follow the detector.*
+[![BeeBop's Mentat demo comparing an ornithopter flight with a sandworm ride and showing the travel_time tool result](docs/demo.png)](https://github.com/danmcfan/beebop-core/releases/download/mentat-v1/beebop.html)
 
-## Run the demo
+## A Mentat on Arrakis
 
-All you need is **Go 1.24 or newer**. The example uses only the standard library.
+You’re Paul Atreides. Stilgar expects you at Sietch Tabr at **6:30 PM**. BeeBop, your Mentat, knows you prefer an ornithopter and allow ten minutes to check your stillsuit.
+
+1. **“What if I ride a sandworm?”** The trip takes 32 minutes instead of 18. Your departure moves from **6:02 PM** to **5:48 PM**. Expand **Arguments and result** to see exactly what the travel tool returned.
+2. **“Remember I need 20 minutes for my stillsuit.”** The profile changes for this session. Ask about the sandworm again. The new departure is **5:38 PM**.
+3. **“Remind me then.”** BeeBop uses the most recent trip to save a note. **“Show reminders”** reads it back. Nothing is scheduled on your device.
+
+Try **“What’s in my pack?”** or ask whether BeeBop is a thinking machine.
+
+This unofficial *Dune* scenario uses an invented schedule, travel times and preferences. The model is a small set of [readable rules](internal/demo/model.go) that recognizes the suggested questions and some variations. The model gets its information through the messages and tools supplied by the loop. An unfamiliar question brings up examples.
+
+## Run in a terminal
+
+With **Go 1.24+** installed, clone the repository and start a conversation.
 
 ```sh
 git clone https://github.com/danmcfan/beebop-core.git
 cd beebop-core
-go run .
+go run . -chat
 ```
+
+Type `/help` for examples, `/reset` to start over and `/quit` to leave. The terminal prints the arguments and result of each call. The project uses only the Go standard library.
+
+| Command | What it runs |
+| --- | --- |
+| `go run .` | The speech detector, a prefetched weather report and a guided conversation |
+| `go run . -chat` | A fresh session where you choose the questions |
+| `go run ./cmd/pack` | [Build the standalone browser file](cmd/pack/main.go) as `beebop.html` in this directory |
+
+## Inside the loop
+
+The [browser](cmd/web/main_js.go) and [terminal](main.go) share a [session](internal/demo/session.go). Each question passes through the same [agent loop](internal/agent/loop.go). The turn inspector shows how much work a follow-up saves.
+
+| Ask | Tools executed | Model rounds |
+| --- | --- | ---: |
+| “When should I leave?” in a fresh session | `next_event`, then `travel_time` | 3 |
+| “What if I walk?” immediately afterward | `travel_time`, using the earlier destination | 2 |
+| “What’s the forecast on Caladan?” | `forecast`, prefetched before the first model request | 1 |
+
+The [seven local tools](internal/demo/tools.go) read the calendar, estimate travel, check the pack, look up weather, update a preference, and save or list reminders. A cancelled turn can discard a speculative lookup. Tools that change state wait for the turn to be accepted.
+
+**Privacy.** The demo keeps up to 20 messages of context in memory. The browser shows up to ten exchanges. Reset or close the demo to clear the session. It never opens a microphone or connects to a model provider. The Pi’s hardware drivers, live integrations, personal settings and stored conversations stay outside this repository.
+
+## From sound to speech
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/turn.png">
+  <img src="docs/turn.gif" alt="A click is ignored, speech starts at 260 ms and ends at 960 ms, then the scripted Caladan forecast appears.">
+</picture>
+
+Run `go run .` to reproduce the first three lines below. Each bar represents 20 ms of simulated audio. The question itself is supplied as text.
 
 ```text
 260ms speech started
@@ -27,32 +67,16 @@ go run .
 Reply: Sunny, 68 degrees.
 ```
 
-The times come from the input sequence. They tell you where the detector marked the boundaries of speech. Network and device latency are measured separately on real hardware.
+The [detector](internal/audio/silence.go) needs three consecutive loud frames to start speech and eight quiet frames to end it. Try changing `SpeechStartFrames` in [main.go](main.go) from `3` to `1`. The click now starts a turn at 60 ms. The turn still ends at 960 ms because the 140 ms pause after the click falls just short of the 160 ms cutoff. These times describe the input signal. Measuring response latency requires a separate hardware test.
 
-## Follow a turn
-
-1. **Ignore the click.** A single loud frame passes through the [speech detector](internal/audio/silence.go). The detector needs three consecutive loud frames to declare speech.
-2. **Wait through a pause.** The sustained signal begins at 200 ms. The third frame ends at 260 ms. After the signal stops at 800 ms, eight quiet frames bring the clock to 960 ms.
-3. **Answer in one call.** The [demo](main.go) supplies the question “What is the forecast?” and allows the [turn loop](internal/agent/loop.go) to fetch a fixed forecast before calling the scripted model. The model streams the result back. The demo discards the turn.
-
-**Try changing one number.** In [main.go](main.go), change `SpeechStartFrames` from `3` to `1` and run it again. The click now triggers a turn at 60 ms. The end stays at 960 ms because the gap after the click is only 140 ms, just short of the 160 ms cutoff.
-
-## Explore the tests
+## Tests
 
 ```sh
 go test ./...
 go test -race ./...
+go vet ./...
 ```
 
-| Question | Where to look |
-| --- | --- |
-| Can a short sound start a turn? | [Silence and onset tests](internal/audio/silence_test.go) feed in clicks, speech and quiet frames. |
-| What if a tool result is unavailable? | [Prefetch tests](internal/agent/loop_prefetch_test.go) check that failed guesses are dropped and the request can proceed. |
-| Can a cancelled turn change state? | [Turn tests](internal/agent/loop_test.go) check that actions with side effects wait for confirmation. |
-| What if DNS stalls? | [Dialer tests](internal/netdial/stale_race_test.go) race a delayed lookup against the last working address using simulated connections. |
-
-## Where Core fits
-
-BeeBop is a voice assistant that runs on a Raspberry Pi. Core packages three parts of its implementation for independent study. The command above runs the detector and turn loop. The [TCP dialer](internal/netdial/netdial.go) runs separately in tests.
-
-The hardware drivers, live service integrations and device configuration stay outside this project. The demo never opens a microphone, contacts a weather service or saves a conversation.
+- [Conversation tests](internal/demo/session_test.go) change the profile and calendar, follow a trip across turns and check that a new session starts clean.
+- [Prefetch tests](internal/agent/loop_prefetch_test.go) exercise failed guesses and retries. [Turn tests](internal/agent/loop_test.go) check cancellation and side effects.
+- [Audio tests](internal/audio/silence_test.go) feed in clicks, speech and pauses. [Dialer tests](internal/netdial/stale_race_test.go) simulate slow DNS and race a lookup against the last working address. The browser demo never invokes the TCP dialer.

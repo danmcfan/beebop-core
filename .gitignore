@@ -10,3 +10,9 @@
 !/internal/netdial/*.go
 !/docs/turn.gif
 !/docs/turn.png
+!/internal/demo/*.go
+!/cmd/pack/main.go
+!/cmd/pack/page.html
+!/cmd/web/main_js.go
+!/main_test.go
+!/docs/demo.png
