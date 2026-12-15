@@ -39,6 +39,18 @@ type trip struct {
 	Start   int `json:"startMinutes"`
 }
 
+// Plan is the same calculation used by the model, reminders and dial.
+// Minutes are measured from midnight on the fictional day.
+type Plan struct {
+	Leave  int    `json:"leave"`
+	Travel int    `json:"travel"`
+	By     string `json:"by"`
+}
+
+func (r trip) plan(prep int) *Plan {
+	return &Plan{Leave: r.Start - r.Minutes - prep, Travel: r.Minutes, By: r.By}
+}
+
 type Reminder struct {
 	At   string `json:"at"`
 	Text string `json:"text"`

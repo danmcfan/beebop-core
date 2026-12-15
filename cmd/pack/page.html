@@ -3,311 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'; base-uri 'none'">
-<title>BeeBop Core · A Mentat on Arrakis</title>
-<style>
-:root {
-  color-scheme: dark;
-  --ink: #ecf3fa; --soft: #a8bace; --mint: #72dce0; --gold: #ffbd70;
-  --panel: #101e30; --inset: #0b1626; --line: #273a50;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-}
-* { box-sizing: border-box }
-body { margin: 0; color: var(--ink); font: 15px/1.45 system-ui, sans-serif }
-@media screen { body { background: #091322 } }
-main { margin: auto; max-width: 1080px; padding: 22px 28px }
-header, .brand, .row, .entry, .status, .trace, .response, .unit { display: flex; align-items: center; gap: 10px }
-header, .row { justify-content: space-between }
-header { margin-bottom: 20px }
-.edition { padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--line); color: var(--gold); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 1.7px }
-@media (max-width: 560px) { .edition {display:none} }
-h1, h2, p { margin: 0 }
-h1 { font-size: 23px; letter-spacing: -1px; line-height: 1.1 }
-h1 span { font-weight: 450; color: var(--mint) }
-h2, .label { font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 1.3px; color: var(--soft) }
-button, input { color: inherit; font: inherit }
-button { border: 1px solid var(--line); background: none; cursor: pointer; border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 500 }
-button:hover { border-color: var(--mint); color: var(--mint) }
-button:disabled { opacity: .5; cursor: wait }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
-.status { font: 12px var(--mono); color: var(--mint); gap: 8px }
-.status::before { content: ""; width: 7px; height: 7px; border-radius: 100%; background: currentColor; box-shadow: 0 0 10px #64ffd888 }
-.grid { display: grid; gap: 16px; grid-template-columns: minmax(0,1.48fr) minmax(0,1fr) }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden }
-.chat { display: flex; flex-direction: column }
-.chat > .row { padding: 17px 20px; border-bottom: 1px solid var(--line) }
-.small { font-size: 12px; color: var(--soft) }
-#messages { min-height: 315px; flex: 1 0 315px; overflow-y: auto; padding: 20px; scroll-padding-top: 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
-.request { padding: 9px 15px; border-radius: 16px 16px 4px 16px; color: #edfbff; background: #26415e; margin: 0 0 13px auto; max-width: 88%; width: fit-content; overflow-wrap: anywhere }
-.response { overflow-wrap: anywhere; align-items: flex-start; line-height: 1.5; margin-right: 16px; white-space: pre-wrap }
-.response + .request { margin-top: 24px }
-.face { display: inline-flex; flex: none; gap: 7px; justify-content: center; align-items: center; width: 34px; height: 28px; background: #113645; border: 1px solid #316374; border-radius: 10px }
-.face::before,.face::after { content: ""; background: var(--mint); width: 4px; height: 11px; border-radius: 3px; box-shadow: 0 0 8px #66ffc775 }
-.brand .face { width: 43px; height: 34px; border-radius: 12px; gap: 9px }
-.brand .face::before,.brand .face::after { height: 14px; width: 5px }
-.response strong { color: var(--gold); font-weight: 650 }
-#suggestions { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 18px }
-#suggestions button { color: var(--mint); border-color: #315a6c; background: #143043; border-radius: 18px; padding: 7px 11px; font-size: 13px }
-#suggestions button:hover { border-color: var(--mint); background: #1e4152 }
-.entry { border: 1px solid #34475d; border-radius: 13px; padding: 6px 6px 6px 14px; margin: 4px 18px 18px; background: var(--inset) }
-.entry:focus-within { border-color: var(--mint) }
-input { border: none; background: transparent; outline: none; flex: 1; min-width: 0; font-size: 15px }
-input:focus-visible { outline: none }
-input::placeholder { color: var(--soft) }
-.entry button { background: var(--mint); border: 0; display: grid; place-items: center; width: 35px; height: 35px; padding: 0; color: #061e23 }
-.entry button:hover { background: #a2ffda }
-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0 }
-.place { position: relative; background: #182941; isolation: isolate; min-height: 128px; display: flex; align-items: end; padding: 16px 18px }
-.place > svg { z-index: -1; position: absolute; inset: 0; width: 100%; height: 100% }
-.place h2 { color: #ffdcac; font-size: 10px }
-.place b { font-size: clamp(17px,2.3vw,23px); letter-spacing: -.6px }
-.place p { color: #ffe1bc; font-size: 14px }
-.block { padding: 15px 18px }
-.unit { margin: 6px 0 0; align-items: baseline; flex-wrap: wrap; gap: 3px 7px }
-.unit b { font-size: 17px; font-weight: 650 }
-.soft { color: var(--soft) }
-#prefs { color: var(--soft); font-size: 13px; margin-top: 2px }
-#tools { flex: 1; min-height: 157px }
-#calls { margin-top: 12px; font-size: 14px }
-#available { color: var(--mint); border: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; font: 12px var(--mono) }
-.trace { gap: 8px; color: var(--mint); font: 600 14px var(--mono) }
-.trace::before { content: "↳"; font-size: 17px }
-details { margin: 6px 0 0 }
-summary { cursor: pointer; color: var(--soft); font-size: 12px; width: fit-content }
-pre { font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; background: var(--inset); border-radius: 8px; padding: 9px; margin-bottom: 0 }
-.step + .step { margin-top: 12px }
-.step p { margin: 5px 0 }
-#notes { font-size: 13px; margin-top: 9px }
-#notes p + p { margin-top: 5px }
-#notes b { color: var(--gold) }
-footer { font-size: 12px; text-align: center; color: var(--soft); margin-top: 15px }
-#error { color: #ffb28a }
-@media(min-width:851px) {
-  .grid { min-height: 590px }
-  #notes { min-height: 22px }
-}
-@media(max-width:850px) {
-  main { padding: 16px }
-  .grid { gap: 12px; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) }
-  .chat > .row, .block, #messages { padding: 14px }
-  #suggestions { padding: 9px 12px }
-  .entry { margin: 4px 12px 12px }
-  .response { margin-right: 0 }
-}
-@media(max-width:670px) {
-  main { padding: 12px }
-  header { margin-bottom: 13px }
-  h1 { font-size: 20px }
-  .brand { gap: 6px }
-  .brand .face { width: 34px; height: 28px }
-  .status { font-size: 11px }
-  .grid { display: flex; flex-direction: column }
-  .chat { flex: none }
-  #messages { flex: none; height: 280px; min-height: 0 }
-  input { font-size: 16px }
-  #suggestions button { font-size: 12px }
-  #tools { min-height: 0 }
-  .row, .status { gap: 6px }
-  .place { min-height: 108px }
-}
-@media(max-width:370px) { .status { font-size: 0; gap: 0 } }
-</style>
+<meta name="theme-color" content="#15130f">
+<meta name="description" content="Ask BeeBop, your Mentat on Arrakis. Explore a Raspberry Pi assistant’s memory and tool calls in a local Go and WebAssembly demo.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+<title>BeeBop · A Mentat on Arrakis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%2315130f' width='40' height='40'/%3E%3Cg fill='none' stroke='%23eaae63' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='15'/%3E%3Cpath d='M1 20h38M20 2v36'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='8' fill='%23eaae63'/%3E%3C/svg%3E">
+<style>__STYLES__</style>
 </head>
 <body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="seal" viewBox="0 0 44 44">
+    <g fill="none" stroke="currentColor" stroke-width="1.35">
+      <path d="M22 0v44M1 22h42M5.5 17A17.2 17.2 0 0 1 38.5 17M5.5 27a17.2 17.2 0 0 0 33 0"/>
+      <path d="m6 22 16-10 16 10-16 10z"/>
+    </g>
+    <circle cx="22" cy="22" r="6.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.1 8.1 0 1 1 .7 6M4 4v6h6"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.2-7.5 12-7.5 12S4.5 15.2 4.5 10a7.5 7.5 0 1 1 15 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V3M4 11l8-8 8 8"/></symbol>
+  <symbol id="angle" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M19 15v-5a7 7 0 0 0-14 0v5l-2 3h18zM10 21a4 4 0 0 0 4 0M12 1v2"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zm0 20V12L3 7m9 5 9-5"/></symbol>
+</svg>
 <main>
   <header>
-    <div class="brand"><span class="face" aria-hidden="true"></span><h1>BeeBop <span>Core</span></h1><span class="edition">Mentat edition</span></div>
-    <div class="row"><span class="status">Offline</span><button id="reset" type="button" disabled>↺ Reset</button></div>
+    <div class="brand">
+      <svg class="seal" aria-hidden="true"><use href="#seal"/></svg>
+      <h1 aria-label="BeeBop">
+        <svg viewBox="0 0 202 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2 1.5h11a4.75 4.75 0 0 1 0 9.5H2h13a4.75 4.75 0 0 1 0 9.5H2zM37 1.5h18M37 11h15M37 20.5h18M72 1.5h18M72 11h15M72 20.5h18M108 1.5h11a4.75 4.75 0 0 1 0 9.5h-11 13a4.75 4.75 0 0 1 0 9.5h-13zM181 21V1.5h13a5.8 5.8 0 1 1 0 11.6h-13"/>
+          <circle cx="153" cy="11" r="10"/>
+        </svg>
+      </h1>
+      <span class="edition label">Mentat edition</span>
+    </div>
+    <nav aria-label="Demo controls">
+      <button id="explain" aria-haspopup="dialog">How it works</button>
+      <button id="reset" disabled aria-label="Reset session"><svg class="icon"><use href="#restart"/></svg>Reset<span> session</span></button>
+    </nav>
   </header>
+  <section class="scene" aria-label="Next appointment">
+    <div class="brief">
+      <p class="label eyebrow">Next briefing</p>
+      <h2 id="event">Council with Stilgar</h2>
+      <div class="location"><span><svg class="icon"><use href="#pin"/></svg><span id="place">Sietch Tabr</span></span>
+        <i></i><span><svg class="icon"><use href="#clock"/></svg><time id="when">6:30 PM</time></span>
+      </div>
+    </div>
+  </section>
+  <noscript>This local demo needs JavaScript and WebAssembly. You can also run the terminal version linked below.</noscript>
   <p id="error" role="alert"></p>
-  <div class="grid">
-    <section class="panel chat" aria-label="Demo conversation">
-      <div class="row"><h2>Chat as Paul</h2><span class="small">Rule-based mock model</span></div>
-      <div id="messages" role="log" aria-label="Messages" tabindex="0"><p>Starting the local Go demo…</p></div>
-      <div id="suggestions" aria-label="Suggested questions"></div>
-      <form class="entry" autocomplete="off">
-        <input id="text" type="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="Question for BeeBop" placeholder="Ask your Mentat…" disabled>
-        <button id="send" aria-label="Send question" disabled><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg></button>
-      </form>
+  <div class="workspace">
+    <section class="chat" aria-labelledby="chat-title">
+      <div class="heading"><h2 id="chat-title">Dialogue</h2><span class="rule"></span><span class="who">You are <b id="name">Paul Atreides</b></span></div>
+      <div id="messages" role="log" aria-label="Conversation with your Mentat" tabindex="0">
+        <p class="subtle">Starting BeeBop on this device…</p>
+      </div>
+      <div class="compose">
+        <div id="suggestions" role="group" aria-label="Suggested questions"></div>
+        <form autocomplete="off">
+          <input id="text" autocomplete="off" spellcheck="false" maxlength="200" aria-label="Ask your Mentat" placeholder="Ask your Mentat…" disabled>
+          <button id="send" aria-label="Send question" disabled><svg class="icon"><use href="#up"/></svg></button>
+        </form>
+      </div>
     </section>
-    <aside>
-      <section class="panel">
-        <div class="place">
-          <svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#613835"/><stop offset=".43" stop-color="#d16e37"/><stop offset="1" stop-color="#ffdb87"/></linearGradient>
-              <linearGradient id="veil"><stop stop-color="#101824"/><stop offset=".39" stop-color="#1c1821" stop-opacity=".92"/><stop offset=".8" stop-color="#1b1823" stop-opacity="0"/></linearGradient>
-              <linearGradient id="dune" x2=".2" y2="1"><stop stop-color="#ffc068"/><stop offset="1" stop-color="#bc4b26"/></linearGradient>
-            </defs>
-            <path fill="url(#sky)" d="M0 0h400v140H0z"/>
-            <circle cx="318" cy="50" r="27" fill="#ffe19a"/>
-            <circle cx="367" cy="26" r="7" fill="#ffc07c"/>
-            <path d="M194 91l18-16 15 1 24-27 7-2 5 7 6-1 9 18 18 9 27 5 26-14 12-12 6 1 7-16 10-2 19 29v69H194" fill="#99412b"/>
-            <path d="M198 97q42-33 87-13t120-9v65H198" fill="#e6843d"/>
-            <path d="M173 112q22-29 83-30t74 23q37-27 70-29v64H173" fill="#853525"/>
-            <path d="M195 140q55-47 144-44 37 0 61-20v64" fill="url(#dune)"/>
-            <path d="M239 140q61-21 115-36 27-7 46-28v64" fill="#532c2b"/>
-            <path d="M230 140q42-18 78-11t92-20v31" fill="#281f29"/>
-            <g fill="#291f26" transform="translate(289 48) rotate(-11)">
-              <path d="M-9 0l-15-5 18 2 4-1 7 1 9 3-4 2-15 1-16 4zM-3-2l-18-12 23 11 13-11L5-1 18 9 1 2-16 12z"/>
-            </g>
-            <path fill="url(#veil)" d="M0 0h400v140H0z"/>
-          </svg>
-          <div><h2>Arrakis  /  Next briefing</h2><b id="event"></b><p id="where"></p></div>
-        </div>
-        <div class="block">
-          <h2>House Atreides</h2>
-          <div class="unit"><b id="name"></b><span id="alias" class="soft"></span></div>
-          <p id="prefs"></p>
+    <aside aria-label="Session details">
+      <section class="journey">
+        <div class="heading"><h2>Departure</h2><span class="rule"></span></div>
+        <button id="plan" hidden>Ask when to leave <svg class="icon"><use href="#link"/></svg></button>
+        <div class="departure" id="departure" aria-live="polite">
+          <div id="clockface">
+            <svg viewBox="-68 -68 136 136" aria-hidden="true">
+              <circle class="rim" r="63"/>
+              <circle r="57" fill="none" stroke="#957554" stroke-width="4" stroke-dasharray="0.9 5.069" transform="rotate(-.45)"/>
+              <circle r="51" class="rim"/>
+              <path d="M-68 0h12M68 0H56M0-68v12M0 68V56" stroke="currentColor"/>
+              <g id="hand"><circle cy="-63" r="3.5" fill="currentColor"/></g>
+            </svg>
+            <div><strong id="depart">—</strong><span id="meridian" class="label"></span></div>
+          </div>
+          <div class="durations">
+            <p><span id="route">Travel</span><b id="duration">—</b></p>
+            <p>Stillsuit check<b id="check">—</b></p>
+            <p class="total">Total<b id="total">—</b></p>
+          </div>
         </div>
       </section>
-      <section class="panel block" id="tools">
-        <div class="row"><h2>Last turn</h2><span class="small" id="rounds"></span></div>
+      <section class="records">
+        <div class="heading"><h2>Session memory</h2><span class="rule"></span></div>
+        <p id="prefs"></p>
+        <div class="reminders"><svg class="icon"><use href="#bell"/></svg><div id="notes" aria-live="polite"></div></div>
+      </section>
+      <section class="tools">
+        <div class="heading"><h2>Tool calls</h2><span class="rule"></span><span id="rounds"></span></div>
         <div id="calls" aria-live="polite"></div>
-        <button id="available" disabled>What tools can you use?</button>
-      </section>
-      <section class="panel block">
-        <div class="row"><h2>Reminders</h2><span class="small">In memory only</span></div>
-        <div id="notes" aria-live="polite"></div>
+        <button id="available" disabled>View all tools <svg class="icon"><use href="#link"/></svg></button>
       </section>
     </aside>
   </div>
-  <footer>An unofficial Dune scenario. No microphone, network calls or notifications. Reset clears the session.</footer>
+  <footer>
+    <span><i></i>Local simulation <span class="footnote">· No API calls</span></span>
+    <a href="https://github.com/danmcfan/beebop-core" target="_blank" rel="noreferrer">Source on GitHub <svg class="icon"><use href="#link"/></svg></a>
+  </footer>
 </main>
-<!-- Go runtime license
-__GO_LICENSE__
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></form>
+  <p class="label eyebrow">BeeBop Core</p>
+  <h2 id="guide-title">How it works</h2>
+  <p>You’re Paul Atreides. BeeBop is your Mentat, a human adviser with a gift for calculation. Your first two questions are already answered. Choose a suggestion or type one of your own.</p>
+  <ol>
+    <li>Ask <b>“What if I ride a sandworm?”</b> BeeBop reuses your destination. Open the tool call to see its input and result.</li>
+    <li>Change your stillsuit check to 20 minutes, then ask about the sandworm again. Watch the departure time shift.</li>
+    <li>Say <b>“Remind me then.”</b> The note stays in this session. Reset to restore the opening conversation and clear changes.</li>
+  </ol>
+  <p>A rule-based model and seven fictional tools run inside the browser using Go and WebAssembly. This demo can answer a limited set of questions. It uses no microphone, sends no notifications and makes no external API calls.</p>
+  <small>Unofficial Dune scenario · Invented schedule and travel times</small>
+</dialog>
+<!--
+__LICENSES__
 -->
-<script>
-__GO_RUNTIME__
-</script>
-<script>
-"use strict";
-const el = id => document.getElementById(id);
-const messages = el("messages");
-const input = el("text");
-const prompts = {
-  leave: "When should I leave?", sandworm: "What if I ride a sandworm?", foot: "What if I walk?",
-  ornithopter: "What if I fly?", save: "Remind me then", notes: "Show reminders",
-  profile: "What do you know about me?", next: "What’s next?", weather: "Forecast",
-  pack: "What’s in my pack?", prep: "Remember I need 20 minutes for my stillsuit", mentat: "Who are you?"
-};
-function node(tag, text, cls) {
-  const n = document.createElement(tag);
-  if (text !== undefined) n.textContent = text;
-  if (cls) n.className = cls;
-  return n;
-}
-function choose(keys) {
-  el("suggestions").replaceChildren(...keys.map(key => {
-    const button = node("button", prompts[key]);
-    button.onclick = () => ask(prompts[key]);
-    return button;
-  }));
-}
-function showResponse(q, reply) {
-  const request = node("div", q, "request");
-  const response = node("div", undefined, "response");
-  const text = node("p");
-  reply.split(/(\d{1,2}:\d\d [AP]M)/g).forEach((part,i) =>
-    text.append(i%2 ? node("strong",part) : document.createTextNode(part)));
-  response.append(node("span", undefined, "face"), text);
-  messages.append(request, response);
-  while (messages.childElementCount > 20) {
-    messages.firstElementChild.remove();
-    messages.firstElementChild.remove();
-  }
-}
-function time(minutes) {
-  const hour = Math.floor(minutes / 60);
-  return (hour % 12 || 12) + ":" + String(minutes % 60).padStart(2,"0") + (hour < 12 ? " AM" : " PM");
-}
-function describe(call) {
-  if (call.name === "forecast") return call.result + " Fetched before the first model round.";
-  const value = JSON.parse(call.result);
-  if (value.error) return value.error;
-  switch (call.name) {
-    case "remember_prep": return "Stillsuit check · " + value.minutes + " min";
-    case "check_pack": return value.join(" · ");
-    case "next_event":
-      el("event").textContent = value.title;
-      el("where").textContent = value.place + " · " + time(value.startMinutes);
-      return value.title + " at " + value.place + ", " + time(value.startMinutes);
-    case "travel_time":
-      return value.to + " · " + value.minutes + " min " + (value.by === "foot" ? "on foot" : "by " + value.by);
-    case "add_reminder": return value.at + " · " + value.text;
-    case "list_reminders": return value.length + (value.length === 1 ? " saved reminder" : " saved reminders");
-  }
-}
-function inspect(turn) {
-  const p = turn.profile;
-  el("name").textContent = p.name;
-  el("alias").textContent = "· " + p.alias;
-  el("prefs").textContent = "Prefers an " + p.transport + " · " + p.prepMinutes + " min stillsuit check";
-  el("rounds").textContent = turn.rounds + (turn.rounds === 1 ? " model round" : " model rounds");
-  const calls = el("calls");
-  calls.replaceChildren();
-  for (const call of turn.calls) {
-    const item = node("div", undefined, "step");
-    const raw = node("details");
-    raw.append(node("summary","Arguments and result"),node("pre","→ " + call.args + "\n← " + call.result));
-    item.append(node("div", call.name, "trace"), node("p", describe(call)), raw);
-    calls.append(item);
-  }
-  if (!turn.calls.length) calls.append(node("p","Answered locally without calling a tool.","soft"));
-  el("notes").replaceChildren(...turn.reminders.map(reminder => {
-    const line = node("p");
-    line.append(node("b", reminder.at), " · " + reminder.text);
-    return line;
-  }));
-  if (!turn.reminders.length) el("notes").append(node("p","Say “Remind me then” after choosing a route.","soft"));
-  const last = turn.calls.at(-1);
-  switch (last?.name) {
-    case "next_event": choose(["leave","profile","pack","weather"]); break;
-    case "remember_prep": choose(["leave","sandworm","profile"]); break;
-    case "travel_time":
-      choose([...["sandworm","ornithopter","foot"].filter(mode => mode !== JSON.parse(last.args).by), "save","pack","prep"]);
-      break;
-    case "add_reminder": choose(["notes","next","pack","profile","prep"]); break;
-    default: choose(["leave","next","profile","notes","weather","mentat","pack"]);
-  }
-}
-function ask(q) {
-  if (!q.trim()) return;
-  const turn = JSON.parse(askBeeBop(q.trim()));
-  if (turn.error) { el("error").textContent = turn.error; return; }
-  showResponse(q.trim(), turn.reply);
-  inspect(turn);
-  messages.scrollTop = messages.scrollHeight;
-  input.value = "";
-}
-function reset() {
-  resetBeeBop();
-  messages.replaceChildren();
-  el("error").textContent = "";
-  ask(prompts.next);
-  ask(prompts.leave);
-}
-document.querySelector("form").onsubmit = event => {
-  event.preventDefault();
-  ask(input.value);
-  input.focus();
-};
-el("reset").onclick = reset;
-el("available").onclick = () => ask(el("available").textContent);
-async function start() {
-  const zipped = Uint8Array.from(atob("__DEMO_WASM__"), c => c.charCodeAt(0));
-  const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream("gzip"));
-  const go = new Go();
-  const {instance} = await WebAssembly.instantiate(await new Response(stream).arrayBuffer(), go.importObject);
-  go.run(instance);
-  reset();
-  for (const id of ["reset","send","text","available"]) el(id).disabled = false;
-}
-start().catch(err => {
-  el("error").textContent = "Could not start the offline demo. Open this file in a recent browser with WebAssembly enabled.";
-  messages.replaceChildren();
-  console.error(err);
-});
-</script>
+<script>__SCRIPT__</script>
 </body>
 </html>

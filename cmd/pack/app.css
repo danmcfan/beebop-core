@@ -1,0 +1,288 @@
+@font-face {
+  font-family: Jost;
+  font-weight: 100 900;
+  src: url(data:font/woff2;base64,__JOST__) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 100 1000;
+  src: url(data:font/woff2;base64,__DM_SANS__) format("woff2");
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --sand: #f4e9d8;
+  --pale: #d8c8b3;
+  --dim: #b5a690;
+  --metal: #daaa71;
+  --ember: #ffbc69;
+  --line: #44392b;
+  --rock: #15130f;
+  --face: Jost, "Avenir Next", sans-serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--sand);
+  background: radial-gradient(ellipse at 35% 10%,#261e15 0,transparent 71%), var(--rock);
+  font: 425 16px/1.48 "DM Sans",sans-serif;
+}
+main { width: min(91%,1180px); margin: auto }
+h1,h2,p { margin: 0 }
+button,input,a { font: inherit; color: inherit }
+button { cursor: pointer; padding: 0; background: none; border: 0 }
+button:disabled { opacity: .5; cursor: wait }
+button:hover, a:hover, summary:hover { color: var(--ember) }
+button:active { transform: translateY(1px) }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px }
+::selection { background: #8b532e; color: white }
+.symbols { position: absolute; width: 0; height: 0 }
+.icon { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.55; flex-shrink: 0 }
+.seal { color: var(--metal); width: 34px; height: 34px; flex-shrink: 0 }
+header,.brand,nav,nav button,footer,footer a,footer>span,.location,.location>span,.heading,.departure,.eyebrow,.compose form,summary,#available { display: flex; align-items: center }
+header,footer,.heading { justify-content: space-between }
+header { min-height: 78px }
+.brand { gap: 13px }
+.brand .seal { width: 38px; height: 38px }
+h1 svg { display: block; width: 164px }
+.label, .heading h2 {
+  font: 500 12px/1.35 var(--face);
+  color: var(--metal);
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+.edition { border-left: 1px solid #6b5742; padding-left: 21px; margin-left: 8px; font-size: 11px; letter-spacing: .24em }
+nav { gap: 23px; color: var(--pale); font-size: 14px }
+nav button { min-height: 40px }
+#reset { border: 1px solid #6b5941; padding: 0 16px }
+#reset span { white-space: pre }
+#reset:hover, #suggestions button:hover { background: #36291b; border-color: var(--metal); color: var(--sand) }
+#reset .icon { margin-right: 8px; color: var(--metal) }
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(194px,18.2vw,244px);
+  padding: 26px 4%;
+  background: linear-gradient(90deg,rgba(20,13,7,.78),rgba(27,16,5,.42) 38%,transparent 64%),
+    url(data:image/webp;base64,__SIETCH__) center 50% / cover no-repeat #422811;
+  box-shadow: inset 0 0 0 1px #ffdda21c;
+}
+.eyebrow { gap: 13px; letter-spacing: .25em; color: #efc18a; font-size: 11px }
+.eyebrow::before { content: ""; width: 30px; height: 1px; background: currentColor }
+.scene h2 {
+  font: 340 clamp(28px,3.05vw,41px)/1.15 var(--face);
+  text-transform: uppercase;
+  letter-spacing: .092em;
+  margin: 14px 0 18px -.04em;
+  text-wrap: balance;
+  color: #fff3de;
+}
+.location { gap: 18px; color: #f5e4cb; font-size: 15px }
+.location>span { gap: 7px }
+.location .icon { color: #f1bf88 }
+.location i { width: 4px; height: 4px; background: #f1bf88; transform: rotate(45deg) }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0,1.85fr) minmax(310px,1fr);
+  margin: 30px 0;
+}
+.chat { display: flex; flex-direction: column; min-width: 0; padding-right: clamp(24px,3.3vw,50px) }
+.heading { gap: 15px; min-height: 22px }
+.heading h2 { font-size: 13px }
+.heading .rule { height: 1px; flex: 1; background: var(--line); position: relative }
+.heading .rule::after { content: ""; width: 4px; height: 4px; transform: rotate(45deg); background: #786247; position: absolute; right: 0; top: -1.5px }
+.who,#rounds { color: var(--dim); font-size: 13px }
+.who b { color: var(--pale); font-weight: 525 }
+#messages {
+  flex: 1 0 259px;
+  margin: 12px 0;
+  padding: 9px 0 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #705536 transparent;
+  overscroll-behavior: contain;
+}
+.request {
+  border-right: 2px solid #b08a5e;
+  background: linear-gradient(100deg,#352c1e80,#362b1f);
+  padding: 9px 16px;
+  width: fit-content;
+  max-width: 90%;
+  margin: 0 0 14px auto;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.response {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  line-height: 1.55;
+  padding-right: 8%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.response .seal { margin-top: -3px; width: 31px; height: 31px }
+.response strong { color: var(--ember); font-weight: 580; white-space: nowrap }
+.response + .request { margin-top: 22px }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px }
+#suggestions button {
+  padding: 8px 12px;
+  border: 1px solid #55452f;
+  color: #e0c29b;
+  font-size: 13px;
+  text-align: left;
+  line-height: 1.35;
+}
+.compose form { gap: 10px; border: 1px solid #746049; padding: 5px; background: #0c0b0980 }
+.compose form:focus-within { border-color: var(--metal) }
+input { border: none; background: transparent; outline: none; padding: 0 0 0 12px; flex: 1; min-width: 0; font-size: 16px }
+input:focus-visible { outline: none }
+input::placeholder { color: #aea18e }
+#send {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #291e10;
+  background: #e8b97d;
+}
+#send:hover { background: #ffdaaa }
+#send .icon { width: 22px; height: 22px; stroke-width: 1.85 }
+aside { padding-left: clamp(24px,3.3vw,50px); border-left: 1px solid var(--line); min-width: 0 }
+aside>section+section { margin-top: 23px }
+.departure { margin: 12px 0 0; gap: clamp(14px,1.7vw,28px) }
+#clockface { position: relative; flex: none; width: clamp(105px,10vw,132px); color: var(--ember); text-align: center }
+#clockface svg { display: block; width: 100%; height: auto }
+#clockface>div { position: absolute; inset: 0; display: grid; align-content: center; gap: 3px; padding-top: 5px }
+.rim { fill: none; stroke: #654c31; stroke-width: .8 }
+#depart { font: 370 clamp(25px,2.35vw,32px)/1 var(--face); letter-spacing: .025em; color: var(--sand); font-variant-numeric: tabular-nums }
+#meridian { font-size: 11px }
+.durations { flex: 1; min-width: 0; color: var(--pale); font-size: 14px }
+.durations p { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0 }
+.durations b { font-weight: 500; color: var(--sand); white-space: nowrap; font-variant-numeric: tabular-nums }
+.durations .total { padding-top: 7px; margin-top: 6px; border-top: 1px solid var(--line) }
+.total b { color: var(--ember) }
+.records, .tools { color: var(--pale); font-size: 14px }
+#prefs { margin: 10px 0 7px }
+#prefs b { font-weight: 550; color: var(--sand) }
+.reminders { display: flex; gap: 9px; align-items: baseline; color: var(--dim) }
+.reminders .icon { align-self: start; margin-top: 2px; color: var(--metal) }
+#notes b { color: var(--ember); font-weight: 500; white-space: nowrap }
+#notes p+p { margin-top: 5px }
+#calls { margin: 10px 0 6px }
+summary { cursor: pointer; gap: 9px; list-style: none; min-height: 29px }
+summary::-webkit-details-marker { display: none }
+summary .icon:first-child { color: var(--metal) }
+summary .icon:last-child { margin-left: auto }
+summary code { color: var(--sand); font: 14px var(--mono) }
+details[open] summary .icon:last-child { transform: rotate(180deg) }
+details p { margin: 5px 0 }
+details+details { margin-top: 6px }
+pre { font: 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: #0004; margin: 6px 0 8px }
+#available { font-size: 13px; color: var(--metal); gap: 6px; min-height: 26px }
+#available:hover { color: var(--sand) }
+#available .icon,footer .icon { width: 14px; height: 14px }
+footer { padding: 17px 0 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--dim) }
+footer a, footer>span { gap: 7px; text-decoration: none }
+footer i { width: 6px; height: 6px; border-radius: 50%; background: var(--metal); margin-right: 3px }
+#error:not(:empty),noscript { display: block; color: #ffb07e; margin: 18px 0 }
+dialog { padding: 30px; width: min(540px,94%); background: #201b14; border: 1px solid #977451; color: var(--pale) }
+dialog::backdrop { background: #060402ca }
+dialog button { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px }
+dialog h2 { margin: 14px 0; color: var(--sand); font: 400 30px var(--face) }
+dialog ol { padding-left: 20px }
+dialog li { padding-left: 6px; margin: 8px 0 }
+dialog li::marker,dialog b { color: var(--metal) }
+dialog small { display: block; margin-top: 14px; color: var(--dim) }
+@media(max-width:1000px) {
+  main { width: 94% }
+  .workspace { grid-template-columns: minmax(0,1fr) 313px; margin: 22px 0 }
+  .chat { padding-right: 22px }
+  aside { padding-left: 22px }
+  .response { padding-right: 0; gap: 9px }
+  .durations { font-size: 13px }
+  .departure { gap: 11px }
+  #messages { flex-basis: 280px }
+  #suggestions button { padding: 8px 10px }
+}
+@media(min-width:801px) and (max-height:824px) {
+  header { min-height: 64px }
+  .scene { min-height: 172px; background-position: center, center 49% }
+  .workspace { margin: 20px 0 }
+  #messages { flex-basis: 246px; margin: 8px 0 }
+  .response + .request { margin-top: 16px }
+  aside>section+section { margin-top: 17px }
+  .request { margin-bottom: 10px }
+  #suggestions { margin-bottom: 10px }
+}
+@media(max-width:800px) {
+  .workspace { display: block }
+  .chat { padding: 0 }
+  aside { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; align-items: start; padding: 24px 0 0; border: 0 }
+  aside>section+section { margin-top: 0 }
+  .journey { grid-row: span 2 }
+  #messages { flex: none; height: 270px }
+  .scene h2 { width: min(375px,57vw) }
+  header { min-height: 67px }
+  .edition { display: none }
+}
+@media(max-width:650px) {
+  main { width: calc(100% - 34px) }
+  .brand { gap: 8px }
+  .brand .seal { width: 30px; height: 30px }
+  h1 svg { width: clamp(98px,29vw,140px) }
+  nav { gap: 13px; font-size: 13px }
+  #reset { padding: 0; border: 0 }
+  #reset span,.footnote { display: none }
+  #reset .icon { margin-right: 4px }
+  .scene {
+    min-height: 186px;
+    margin: 0 -17px;
+    padding: 20px 18px;
+    align-items: end;
+    background-position: center, 66% center;
+    background-size: cover, cover;
+  }
+  .scene::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(0deg,#100b06c4,transparent 56%),linear-gradient(90deg,#20120587,transparent 70%);
+  }
+  .eyebrow { gap: 9px; font-size: 10px; letter-spacing: .19em }
+  .eyebrow::before { width: 17px }
+  .scene h2 { font-size: clamp(22px,6vw,30px); width: min(62vw,320px); margin: 10px 0; letter-spacing: .07em }
+  .location { font-size: 13px; gap: 12px }
+  .location>span { gap: 5px }
+  .location .icon { width: 15px; height: 15px }
+  .workspace { margin: 18px 0 22px }
+  .heading { gap: 12px }
+  .heading h2 { font-size: 12px }
+  .who { font-size: 12px }
+  #messages { margin: 8px 0 9px; padding: 7px 0; height: 290px }
+  .response { font-size: 15px }
+  .response .seal { width: 25px; height: 25px; margin-top: 0 }
+  .request { margin-bottom: 10px; font-size: 14px; padding: 8px 12px }
+  .response + .request { margin-top: 18px }
+  #suggestions { gap: 6px; margin-bottom: 10px }
+  #suggestions button { padding: 9px; font-size: 13px }
+  aside { display: block; padding-top: 26px }
+  aside>section+section { margin-top: 20px }
+  .departure { gap: 22px }
+  .durations { font-size: 14px }
+  footer { font-size: 12px }
+  dialog { padding: 23px; font-size: 14px }
+}
+@media(max-width:370px) {
+  header { min-height: 58px }
+  nav { font-size: 12px; gap: 10px }
+  .brand .seal { width: 25px }
+  #reset .icon { display: none }
+  .departure { gap: 12px }
+}
+[hidden] { display: none !important }
+#plan { margin: 18px 0; color: var(--metal); font-size: 15px }
+#plan svg { vertical-align: middle }

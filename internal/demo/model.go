@@ -22,6 +22,22 @@ const Help = "Try “What’s next?”, “When should I leave?”, “What if I
 // Only explicit, narrowly scoped requests may change the fictional profile.
 var prepRequest = regexp.MustCompile(`(?i)^remember (?:that )?i need ([0-9]{1,2}) (?:min|minutes?)(?: (?:for my stillsuit|to check my stillsuit))?[.!]?$`)
 
+var prepShortcut = regexp.MustCompile(`(?i)^allow ([0-9]{1,2}) min for my stillsuit[.!]?$`)
+
+func requestedPrep(text string) (int, bool) {
+	text = strings.TrimSpace(text)
+	match := prepRequest.FindStringSubmatch(text)
+	if match == nil {
+		// Also accept the exact label printed on the browser button.
+		match = prepShortcut.FindStringSubmatch(text)
+	}
+	if match == nil {
+		return 0, false
+	}
+	minutes, _ := strconv.Atoi(match[1])
+	return minutes, true
+}
+
 func forecastFor(q string) weather {
 	if strings.Contains(strings.ToLower(q), "caladan") {
 		return weather{"Caladan"}
@@ -41,9 +57,10 @@ func intent(text string) string {
 		}
 		return false
 	}
-	switch {
-	case prepRequest.MatchString(strings.TrimSpace(text)):
+	if _, ok := requestedPrep(text); ok {
 		return "prepare"
+	}
+	switch {
 	case has("box", "gom jabbar"):
 		return "box"
 	case has("thinking machine", "butlerian jihad"):
@@ -144,8 +161,7 @@ func decide(req contracts.ChatRequest) (contracts.StreamEvent, error) {
 			}
 			return say("I’ll allow %d minutes for your stillsuit check this session. Ask me when to leave again.", prep.Minutes)
 		}
-		match := prepRequest.FindStringSubmatch(strings.TrimSpace(q))
-		minutes, _ := strconv.Atoi(match[1])
+		minutes, _ := requestedPrep(q)
 		if minutes < 1 || minutes > 60 {
 			return say("Choose between 1 and 60 minutes for your stillsuit check.")
 		}
@@ -212,8 +228,7 @@ func decide(req contracts.ChatRequest) (contracts.StreamEvent, error) {
 	return planTrip(messages, p, action, q)
 }
 
-func planTrip(messages []contracts.ChatMessage, p Profile, action, question string) (contracts.StreamEvent, error) {
-	last := messages[len(messages)-1]
+func recentTrip(messages []contracts.ChatMessage) (event, trip, error) {
 	// A travel result only applies to its own appointment. Search back as
 	// far as the most recent calendar lookup, even across follow-up turns.
 	var appt event
@@ -228,21 +243,30 @@ func planTrip(messages []contracts.ChatMessage, p Profile, action, question stri
 		}
 		if m.Name == "travel_time" && ride.By == "" {
 			if err := json.Unmarshal([]byte(m.Content), &ride); err != nil {
-				return contracts.StreamEvent{}, err
+				return event{}, trip{}, err
 			}
 		}
 		if m.Name == "next_event" {
 			if err := json.Unmarshal([]byte(m.Content), &appt); err != nil {
-				return contracts.StreamEvent{}, err
+				return event{}, trip{}, err
 			}
 			break
 		}
+	}
+	return appt, ride, nil
+}
+
+func planTrip(messages []contracts.ChatMessage, p Profile, action, question string) (contracts.StreamEvent, error) {
+	last := messages[len(messages)-1]
+	appt, ride, err := recentTrip(messages)
+	if err != nil {
+		return contracts.StreamEvent{}, err
 	}
 	if action == "save" {
 		if ride.To == "" || (appt.Place != "" && ride.To != appt.Place) {
 			return say("Which departure? Ask me when to leave first.")
 		}
-		return call("add_reminder", Reminder{At: clock(ride.Start - p.Prep - ride.Minutes), Text: "Leave for " + ride.To + " " + transport(ride.By)})
+		return call("add_reminder", Reminder{At: clock(ride.plan(p.Prep).Leave), Text: "Leave for " + ride.To + " " + transport(ride.By)})
 	}
 	if (appt.Place == "" && last.Name != "travel_time") || (action == "next" && last.Name != "next_event") {
 		return call("next_event", struct{}{})
@@ -263,5 +287,5 @@ func planTrip(messages []contracts.ChatMessage, p Profile, action, question stri
 		}
 		return call("travel_time", route{To: appt.Place, By: by})
 	}
-	return say("Leave at %s. Allow %d minutes %s and %d for a stillsuit check at %s.", clock(ride.Start-p.Prep-ride.Minutes), ride.Minutes, transport(ride.By), p.Prep, ride.To)
+	return say("Leave at %s. Allow %d minutes %s and %d for a stillsuit check at %s.", clock(ride.plan(p.Prep).Leave), ride.Minutes, transport(ride.By), p.Prep, ride.To)
 }

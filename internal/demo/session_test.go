@@ -109,7 +109,9 @@ func TestBoundedHistoryAndForecastPrefetch(t *testing.T) {
 	if len(s.history.recent) > 20 {
 		t.Fatal("history grew without bound")
 	}
-	ask(t, s, "Remind me then")
+	if stale := ask(t, s, "Remind me then"); stale.Plan != nil {
+		t.Fatal("a forgotten trip is still on the dial")
+	}
 	ask(t, s, "When should I leave?", "next_event", "travel_time")
 }
 
@@ -199,5 +201,49 @@ func TestArrakis(t *testing.T) {
 		if !strings.Contains(turn.Reply, tc.want) {
 			t.Fatal(turn)
 		}
+	}
+}
+
+func TestDepartureTracksTheConversation(t *testing.T) {
+	s := New()
+	flight := ask(t, s, "When should I leave?", "next_event", "travel_time")
+	if flight.Plan == nil || flight.Plan.Leave != 18*60+2 || flight.Plan.By != "ornithopter" {
+		t.Fatal(flight)
+	}
+	worm := ask(t, s, "What if I ride a sandworm?", "travel_time")
+	if worm.Plan == nil || worm.Plan.Leave != 17*60+48 || worm.Plan.Travel != 32 || !strings.Contains(worm.Reply, clock(worm.Plan.Leave)) {
+		t.Fatal(worm)
+	}
+	if pack := ask(t, s, "What's in my pack?", "check_pack"); pack.Plan == nil || *pack.Plan != *worm.Plan {
+		t.Fatal(pack)
+	}
+	if changed := ask(t, s, "Remember I need 20 minutes", "remember_prep"); changed.Plan != nil {
+		t.Fatal("display retained a stale departure")
+	}
+	walk := ask(t, s, "What if I walk?", "next_event", "travel_time")
+	if walk.Plan == nil || walk.Plan.Leave != 16*60+55 {
+		t.Fatal(walk)
+	}
+	saved := ask(t, s, "Remind me then", "add_reminder")
+	if len(saved.Reminders) != 1 || saved.Reminders[0].At != clock(walk.Plan.Leave) {
+		t.Fatal(saved)
+	}
+	if next := ask(t, s, "What's next?", "next_event"); next.Plan != nil {
+		t.Fatal("new appointment retained previous route")
+	}
+}
+
+func TestTypedStillsuitButtonLabel(t *testing.T) {
+	s := New()
+	for _, q := range []string{"Don't allow 20 min for my stillsuit", "Allow 20 min", "Allow 0 min for my stillsuit"} {
+		ask(t, s, q)
+	}
+	if s.Profile.Prep != 10 {
+		t.Fatal("unrelated text changed the profile")
+	}
+	ask(t, s, "Allow 20 min for my stillsuit", "remember_prep")
+	ride := ask(t, s, "Ride a sandworm", "next_event", "travel_time")
+	if ride.Plan == nil || clock(ride.Plan.Leave) != "5:38 PM" {
+		t.Fatal(ride)
 	}
 }

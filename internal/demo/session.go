@@ -26,6 +26,7 @@ type Call struct {
 }
 
 type Turn struct {
+	Plan      *Plan      `json:"plan"`
 	Profile   Profile    `json:"profile"`
 	Reply     string     `json:"reply"`
 	Calls     []Call     `json:"calls"`
@@ -94,6 +95,15 @@ func (s *Session) Ask(ctx context.Context, question string) (Turn, error) {
 		}
 	}
 	turn.Profile = s.Profile
+	// The dial and "Remind me then" must agree even when a trip ages
+	// out of the conversation or a new preference invalidates it.
+	_, ride, err := recentTrip(s.history.recent)
+	if err != nil {
+		return Turn{}, err
+	}
+	if ride.By != "" {
+		turn.Plan = ride.plan(s.Profile.Prep)
+	}
 	turn.Reminders = slices.Clone(s.tools.reminders)
 	return turn, nil
 }
