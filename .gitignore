@@ -1,0 +1,10 @@
+*
+!*/
+!/.gitignore
+!/README.md
+!/go.mod
+!/main.go
+!/internal/agent/*.go
+!/internal/audio/*.go
+!/internal/contracts/*.go
+!/internal/netdial/*.go
