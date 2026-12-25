@@ -5,8 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#15130f">
 <meta name="description" content="Ask BeeBop, your Mentat on Arrakis. Explore a Raspberry Pi assistant’s memory and tool calls in a local Go and WebAssembly demo.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; manifest-src 'self'; font-src data:; form-action 'none'; base-uri 'none'">
 <title>BeeBop · A Mentat on Arrakis</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BeeBop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect fill='%2315130f' width='40' height='40'/%3E%3Cg fill='none' stroke='%23eaae63' stroke-width='2'%3E%3Ccircle cx='20' cy='20' r='15'/%3E%3Cpath d='M1 20h38M20 2v36'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='8' fill='%23eaae63'/%3E%3C/svg%3E">
 <style>__STYLES__</style>
 </head>

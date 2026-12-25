@@ -31,3 +31,5 @@
 !/docs/turn.png
 !/wrangler.jsonc
 !/deploy/_headers
+!/deploy/app.webmanifest
+!/deploy/icon-*.png
