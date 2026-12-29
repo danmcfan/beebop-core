@@ -105,3 +105,7 @@ go vet ./...
 - [Prefetch tests](internal/agent/loop_prefetch_test.go) exercise failed guesses and retries. [Turn tests](internal/agent/loop_test.go) cover cancellation and side effects.
 - [Audio tests](internal/audio/silence_test.go) feed in clicks, speech and pauses. [Dialer tests](internal/netdial/stale_race_test.go) simulate slow DNS and race a lookup against the last working address. The browser demo never invokes the TCP dialer.
 - [Packaging tests](cmd/pack/main_test.go) verify embedded assets and the script hash that the browser checks before starting the demo.
+
+## License
+
+[MIT](LICENSE). The bundled [Jost](cmd/pack/assets/jost-OFL.txt) and [DM Sans](cmd/pack/assets/dm-sans-OFL.txt) fonts use the SIL Open Font License.
